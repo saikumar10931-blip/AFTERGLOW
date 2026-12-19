@@ -31,5 +31,12 @@
   "SELECT COUNT(*) count FROM profile_likes WHERE owner=?",
   "SELECT COUNT(*) count FROM profile_presence WHERE owner=? AND last_seen>=?",
   "SELECT min_views,min_likes FROM engagement_overrides WHERE owner=?",
-  "SELECT actor FROM profile_likes WHERE owner=? AND actor=?"
+  "SELECT actor FROM profile_likes WHERE owner=? AND actor=?",
+  "SELECT owner,connection_id,shared,reauth,snapshot,snapshot_at FROM afterglow_private.spotify_connections WHERE owner=?",
+  "SELECT c.owner,c.connection_id,c.shared,c.reauth,c.snapshot,c.snapshot_at FROM afterglow_private.spotify_connections c JOIN public.profiles p ON p.owner=c.owner WHERE p.handle=? AND p.published=1 AND c.shared=true AND c.reauth=false",
+  "INSERT INTO afterglow_private.spotify_connections(owner,connection_id,tokens,shared,reauth,snapshot,snapshot_at,next_poll_at) VALUES(?,?,?,false,false,NULL,0,0) ON CONFLICT(owner) DO UPDATE SET connection_id=excluded.connection_id,tokens=excluded.tokens,shared=false,reauth=false,snapshot=NULL,snapshot_at=0,next_poll_at=0",
+  "UPDATE afterglow_private.spotify_connections SET shared=?,connection_id=?,snapshot=NULL,snapshot_at=0,next_poll_at=0 WHERE owner=? AND reauth=false RETURNING shared",
+  "DELETE FROM afterglow_private.spotify_connections WHERE owner=?",
+  "UPDATE afterglow_private.spotify_connections SET next_poll_at=? WHERE owner=? AND connection_id=? AND reauth=false AND next_poll_at<=? RETURNING tokens",
+  "UPDATE afterglow_private.spotify_connections SET tokens=?,snapshot=?,snapshot_at=?,next_poll_at=?,reauth=?,shared=CASE WHEN ? THEN false ELSE shared END WHERE owner=? AND connection_id=? AND next_poll_at=?"
 ]

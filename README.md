@@ -76,3 +76,15 @@ Useful references:
 
 The existing ChatGPT-hosted public site remains running unmodified. Existing accounts, uploaded files and profile records have not been transferred. The two versions have different authentication/account identifiers. Users cannot safely be matched by guessing names or handles; migrate only with an authorized export and verified ownership mapping. The bundled demo assets are included.
 Pro beta remains free as before; this edition does not yet include payment processing. The database schema and restricted backend are provisioned in the dedicated Afterglow project; the public authentication and Storage flow need the live integration tests above. Google configuration and a production SMTP provider require provider-specific setup. TypeScript and Next.js production build were checked locally. A Supabase project must be provisioned before the app can create actual accounts.
+
+## Spotify Live Activity
+
+This optional integration displays the current track's title, artist, unchanged album artwork, link and playback progress. It does not stream Spotify music. It requires a Spotify app with approved commercial Business access and the currently-playing scope available to it.
+
+1. Register the exact production callback URL `https://aftergloww.vercel.app/api/spotify/callback` in the Spotify Developer app.
+2. Configure `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REDIRECT_URI` and a separate 32-byte random hex `SPOTIFY_TOKEN_ENCRYPTION_KEY` in Vercel's Production environment. Never put either secret in GitHub. Keep a secure backup of the encryption key; changing it requires users to reconnect.
+3. Apply `supabase/migrations/20261219_spotify_connections.sql` and redeploy the restricted Edge Function with the appended allowlisted queries. The existing production database already has this migration and newer function.
+4. Redeploy from GitHub. Sign in, open Studio → Spotify, connect and authorize the read-only `user-read-currently-playing` scope, then opt in separately to public sharing. Publish the profile and open it signed out while music plays.
+5. Pause or change tracks; the public card updates on the next poll. Toggle off public sharing or disconnect to remove the card; the connection stores no listening history. Users can revoke consent in Spotify's connected apps settings as well.
+
+Only current playable songs are displayed; ads, local tracks, episodes, paused playback and no playback are treated as not listening. A per-connection database polling lease reduces provider request volume, and rate-limit responses are backed off. OAuth tokens are AES-256-GCM encrypted with an app-held server key. The integration is not active until all four configuration variables are present. End-to-end Spotify OAuth and API permissions must be validated with the approved app before broad launch.

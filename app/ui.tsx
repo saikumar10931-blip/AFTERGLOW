@@ -4,6 +4,8 @@ import {AudioLines,Camera,Link2,Music2,Play,Pause,SkipForward,Volume2,VolumeX,Ar
 import {Profile,themes,tracks,wallpapers} from "@/lib/profile";
 import EngagementStrip from "./engagement-strip";
 import {SocialIcon} from "./social-icon";
+import {SpotifyCard,SpotifyPublicWidget} from "./spotify-widget";
+import type {SpotifyPublic} from "@/lib/spotify-types";
 import {inferredLinkLabel,normalizeLinkUrl} from "@/lib/social-links";
 import type {Engagement} from "@/lib/engagement-types";
 export function Brand(){return <a className="brand" href="/"><span className="brand-mark"><span/><span/><span/></span>afterglow<span className="brand-period">.</span></a>}
@@ -12,7 +14,7 @@ export function Footer(){return <footer className="footer"><Brand/><span>Made fo
 function metric(handle:string,kind:string){fetch("/api/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({handle,kind}),keepalive:true}).catch(()=>{})}
 const badgeIcons={star:Star,moon:Moon,crown:Crown,heart:Heart};
 const particles=Array.from({length:24},(_,i)=>({x:(i*37+9)%100,y:(i*67+12)%100,delay:-(i*1.7)%15,duration:7+(i*3)%12,size:2+i%5}));
-export function ProfileCard({profile,preview=false,demo=false,compact=false,previewStats}:{profile:Profile;preview?:boolean;demo?:boolean;compact?:boolean;previewStats?:Engagement}){
+export function ProfileCard({profile,preview=false,demo=false,compact=false,previewStats,spotifyShared=false,spotifyPreview}:{profile:Profile;preview?:boolean;demo?:boolean;compact?:boolean;previewStats?:Engagement;spotifyShared?:boolean;spotifyPreview?:SpotifyPublic|null}){
  const theme=themes.find(t=>t.id===profile.theme)??themes[0];
  const [entered,setEntered]=useState(preview||!profile.entry);const [playing,setPlaying]=useState(false);const [muted,setMuted]=useState(false);const [index,setIndex]=useState(0);const [wall,setWall]=useState(profile.wallpaper);
  const audio=useRef<HTMLAudioElement>(null);const world=useRef<HTMLDivElement>(null);const tracked=useRef(false);
@@ -29,6 +31,7 @@ export function ProfileCard({profile,preview=false,demo=false,compact=false,prev
  const toggle=()=>{if(!audio.current)return;if(playing){audio.current.pause();setPlaying(false)}else audio.current.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false))};
  const next=()=>{if(!profile.randomMusic)return;let n=(index+1)%list.length;setIndex(n);if(audio.current){audio.current.src=list[n].url;audio.current.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false))}};
  const Badge=badgeIcons[profile.badge as keyof typeof badgeIcons];
+ const spotify=preview&&spotifyPreview?<SpotifyCard state={spotifyPreview} appearance={profile} preview/>:!preview&&!demo&&spotifyShared?<SpotifyPublicWidget handle={profile.handle} appearance={profile} allowed={entered}/>:null;
  return <div ref={world} className={"profile-world font-"+profile.font+" layout-"+profile.layout+" "+(compact?"compact":"")+(profile.motion?" has-motion":"")+(hasMedia?" has-media":"")+(!entered&&!preview?" awaiting-entry":"")} style={{"--tone":theme.color,"--accent":accent,"--panel-opacity":profile.panelOpacity/100,"--panel-blur":profile.blur+"px","--background-dim":profile.backgroundDim/100,"--background-fit":profile.backgroundFit,"--panel-radius":profile.radius+"px","--status-color":profile.statusColor||accent} as React.CSSProperties} onPointerMove={e=>{if(!profile.cursor||e.pointerType==="touch")return;const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--cursor-x",(e.clientX-r.left)+"px");e.currentTarget.style.setProperty("--cursor-y",(e.clientY-r.top)+"px");e.currentTarget.style.setProperty("--cursor-show","1")}} onPointerLeave={e=>e.currentTarget.style.setProperty("--cursor-show","0")}>
  {background&&<div className="world-wallpaper" style={{backgroundImage:"url("+JSON.stringify(background)+")"}}/>}
  {video&&<video className="world-video" src={video} autoPlay muted playsInline loop preload="metadata" aria-hidden="true"/>}
@@ -43,7 +46,9 @@ export function ProfileCard({profile,preview=false,demo=false,compact=false,prev
  {profile.showName&&<div className={"profile-name name-"+profile.nameEffect}>{profile.name||(preview?"Your name":"")}{Badge&&<span className="profile-badge" title="Decorative profile badge"><Badge size={19} strokeWidth={1.8}/></span>}</div>}{profile.showHandle&&<div className="profile-handle">@{profile.handle||(preview?"username":"")}</div>}
  {profile.status&&profile.showStatus&&<div className="profile-status"><span/>{profile.status}</div>}
  {profile.showBio&&profile.bio&&<p className="profile-bio">{profile.bio}</p>}
+ {profile.spotifyPosition==="above-links"&&spotify}
  <div className={"profile-links links-"+profile.linkStyle}>{profile.links.filter(l=>l.title||inferredLinkLabel(l.url)).map((l,i)=><a key={i} href={preview?"#":normalizeLinkUrl(l.url)||"#"} target={preview?undefined:"_blank"} rel="noopener noreferrer" onClick={e=>{if(preview){e.preventDefault();return}if(!demo)metric(profile.handle,"click")}}><span className={"link-icon"+(l.icon==="none"?" link-icon-hidden":"")}><SocialIcon url={l.url} choice={l.icon}/></span><span>{l.title||inferredLinkLabel(l.url)}</span><ArrowUpRight size={16}/></a>)}</div>
+ {profile.spotifyPosition==="below-links"&&spotify}
  {profile.music&&<div className="music-player"><div className="cover-art"><AudioLines size={21}/></div><div className="track-info"><strong title={selected.name}>{selected.name}</strong>{selected.url===profile.customMusic?(profile.customMusicArtist&&<small>{profile.customMusicArtist}</small>):<small>Afterglow original</small>}</div><button aria-label={playing?"Pause music":"Play music"} onClick={toggle}>{playing?<Pause size={18}/>:<Play size={18}/>}</button>{profile.randomMusic&&<button onClick={next} aria-label="Next track"><SkipForward size={17}/></button>}{!compact&&<button onClick={()=>setMuted(!muted)} aria-label={muted?"Unmute":"Mute"}>{muted?<VolumeX size={17}/>:<Volume2 size={17}/>}</button>}</div>}
  {profile.counterPlacement==="panel"&&<EngagementStrip profile={profile} preview={preview} demo={demo} previewStats={previewStats}/>}
  </div>{profile.counterPlacement==="watermark"&&<EngagementStrip profile={profile} preview={preview} demo={demo} previewStats={previewStats}/>}
