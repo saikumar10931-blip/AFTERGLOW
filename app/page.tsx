@@ -1,0 +1,17 @@
+import {Nav,Footer,ProfileCard,PlanCards} from "./ui";
+import {examples} from "@/lib/profile";
+import {AudioLines,Palette,BarChart3,Camera,Link2,Music2,Headphones,Sparkles} from "lucide-react";
+export default function Home(){return <main className="site-shell"><Nav/><section className="hero">
+ <div className="hero-copy"><div className="eyebrow"><span className="mini-orbit"/> THE CREATOR BIO STUDIO</div><h1>Be more than<br/> a link.<br/><span>Be a feeling.</span></h1><p>Turn your Instagram bio into an immersive little world. Your aesthetic, your music, your people — all in one beautifully personal link.</p>
+ <div className="hero-actions"><a className="btn" href="/studio">Create your free page</a><a className="btn btn-secondary" href="/p/luna"><Headphones size={17}/> Experience a profile</a></div>
+ <div className="hero-note"><Camera size={15}/> Built for your Instagram bio <span>·</span> No design skills needed.</div></div>
+ <div className="hero-visual"><div className="hero-glow"/><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="orbit orbit-c"/>
+ <div className="floating-label floating-left"><div className="floating-icon"><AudioLines size={19}/></div><div><b>Soundtrack</b><small>Random on every visit</small></div></div>
+ <div className="phone"><div className="phone-top"><span>9:41</span><span className="notch"/><span>•••</span></div><ProfileCard profile={examples[0]} preview compact demo/></div>
+ <div className="floating-label floating-right"><div className="floating-icon green"><Sparkles size={20}/></div><div><b>It's all you</b><small>Make it your own</small></div></div>
+ </div>
+ </section>
+ <section className="strip"><span><Palette size={19}/> Your aesthetic.</span><span><Music2 size={19}/> Your soundtrack.</span><span><Link2 size={19}/> Your universe.</span></section>
+ <section className="section showcase"><div className="section-header"><div><div className="eyebrow">MAKE IT YOUR OWN</div><h2>A mood for every version of you.</h2></div><a className="btn btn-secondary" href="/themes">Browse themes</a></div><div className="showcase-grid">{examples.map(p=><article className="showcase-card" key={p.handle}><div className="mini-stage"><ProfileCard profile={{...p,links:[],music:false}} preview compact demo/></div><div className="showcase-caption"><div><b>{p.name}</b><small>@{p.handle} · Example profile</small></div><a href={"/p/"+p.handle}>View demo</a></div></article>)}</div></section>
+ <section className="section features"><div className="eyebrow">DESIGNED TO FEEL DIFFERENT</div><h2>Your link. Your rules.</h2><div className="feature-grid">{[{icon:Palette,title:"Everything matches.",body:"Choose your theme, add your photo, write a status and curate a look that is unmistakably you."},{icon:AudioLines,title:"Set the tone.",body:"Welcome visitors with an ambient soundtrack, randomized music and a cinematic entrance."},{icon:BarChart3,title:"Know who's clicking.",body:"Track page visits and link clicks from one intuitive creator studio, without guesswork."}].map(f=><article key={f.title}><div className="feature-icon"><f.icon size={24}/></div><h3>{f.title}</h3><p>{f.body}</p></article>)}</div></section>
+ <section className="section pricing-home"><div className="section-header"><div><div className="eyebrow">START CREATING</div><h2>Free to express yourself.</h2><p>Unlock the entire Pro collection in the free beta.</p></div></div><PlanCards/></section><Footer/></main>}

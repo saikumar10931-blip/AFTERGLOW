@@ -1,0 +1,4 @@
+import {ProfileCard} from "../../ui";import {examples,parseProfile} from "@/lib/profile";import {db} from "@/lib/server";
+export const dynamic="force-dynamic";
+export default async function PublicProfile({params}:{params:Promise<{handle:string}>}){let {handle}=await params;let demo=examples.find(p=>p.handle===handle);if(demo)return <main className="public-page"><ProfileCard profile={demo} demo/></main>;
+ const r=await db().prepare("SELECT handle,data,plan,published FROM profiles WHERE handle=? AND published=1").bind(handle).first<any>();if(!r)return <main className="not-found"><h1>Lost in the glow.</h1><p>This profile isn't published or doesn't exist.</p><a href="/" className="btn">Back to Afterglow</a></main>;return <main className="public-page"><ProfileCard profile={parseProfile(r)}/></main>}
